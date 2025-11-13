@@ -1,0 +1,40 @@
+{
+  "name": "vms-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.20.0",
+    "axios": "^1.6.2",
+    "idb-keyval": "^6.2.1",
+    "localforage": "^1.10.0",
+    "recharts": "^2.10.3",
+    "qrcode.react": "^3.1.0",
+    "html5-qrcode": "^2.3.8",
+    "react-webcam": "^7.1.1",
+    "workbox-window": "^7.0.0",
+    "@headlessui/react": "^1.7.17",
+    "@heroicons/react": "^2.1.1",
+    "clsx": "^2.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.8",
+    "vite-plugin-pwa": "^0.17.4",
+    "tailwindcss": "^3.3.6",
+    "postcss": "^8.4.32",
+    "autoprefixer": "^10.4.16",
+    "@playwright/test": "^1.40.1",
+    "eslint": "^8.55.0",
+    "eslint-plugin-react": "^7.33.2"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "lint": "eslint src --ext js,jsx"
+  }
+}
+

@@ -1,0 +1,404 @@
+openapi: 3.0.0
+info:
+  title: VMS API
+  version: 1.0.0
+  description: Visitor Management System API
+
+servers:
+  - url: http://localhost:8000/api
+    description: Local development server
+
+paths:
+  /auth/users/login/:
+    post:
+      summary: Login
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access:
+                    type: string
+                  refresh:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+
+  /visits/:
+    get:
+      summary: List visits
+      tags: [Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of visits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Visit'
+    post:
+      summary: Create visit
+      tags: [Visits]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitCreate'
+      responses:
+        '201':
+          description: Visit created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+
+  /visits/{id}/checkin/:
+    post:
+      summary: Check in visitor
+      tags: [Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Check-in successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+
+  /visits/{id}/checkout/:
+    post:
+      summary: Check out visitor
+      tags: [Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Check-out successful
+
+  /visits/{id}/approve/:
+    post:
+      summary: Approve visit
+      tags: [Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Visit approved
+
+  /visits/{id}/reject/:
+    post:
+      summary: Reject visit
+      tags: [Visits]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Visit rejected
+
+  /visits/{id}/verify-token/:
+    post:
+      summary: Verify QR token
+      tags: [Visits]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Token verification result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  visit:
+                    $ref: '#/components/schemas/Visit'
+
+  /devices/:
+    get:
+      summary: List devices
+      tags: [Devices]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of devices
+    post:
+      summary: Register device
+      tags: [Devices]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Device'
+      responses:
+        '201':
+          description: Device registered
+
+  /devices/{id}/heartbeat/:
+    post:
+      summary: Update device heartbeat
+      tags: [Devices]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Heartbeat updated
+
+  /deliveries/:
+    get:
+      summary: List deliveries
+      tags: [Deliveries]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of deliveries
+    post:
+      summary: Create delivery
+      tags: [Deliveries]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Delivery'
+      responses:
+        '201':
+          description: Delivery created
+
+  /reports/dashboard/:
+    get:
+      summary: Get dashboard statistics
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dashboard stats
+
+  /exports/visits/csv/:
+    get:
+      summary: Export visits as CSV
+      tags: [Exports]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        role_display:
+          type: string
+
+    Visitor:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+
+    Visit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        visitor:
+          $ref: '#/components/schemas/Visitor'
+        host:
+          $ref: '#/components/schemas/User'
+        visit_type:
+          type: string
+        status:
+          type: string
+        purpose:
+          type: string
+        check_in_time:
+          type: string
+          format: date-time
+        check_out_time:
+          type: string
+          format: date-time
+
+    VisitCreate:
+      type: object
+      required:
+        - purpose
+      properties:
+        visitor_data:
+          $ref: '#/components/schemas/Visitor'
+        visit_type:
+          type: string
+        purpose:
+          type: string
+        host:
+          type: integer
+
+    Device:
+      type: object
+      required:
+        - id
+        - name
+        - location
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        device_type:
+          type: string
+        location:
+          type: string
+        capabilities:
+          type: object
+
+    Delivery:
+      type: object
+      required:
+        - company_name
+        - delivery_person_name
+        - items_description
+      properties:
+        company_name:
+          type: string
+        delivery_person_name:
+          type: string
+        phone:
+          type: string
+        items_description:
+          type: string
+        expected_arrival:
+          type: string
+          format: date-time
+
