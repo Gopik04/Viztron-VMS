@@ -81,7 +81,7 @@ def test_create_visit(api_client, host_user):
         },
         'purpose': 'Meeting',
         'host': host_user.id,
-    })
+    }, format='json')
     assert response.status_code == status.HTTP_201_CREATED
     assert Visit.objects.filter(purpose='Meeting').exists()
 
@@ -144,7 +144,7 @@ def test_verify_qr_token(api_client, visitor):
     )
     response = api_client.post(f'/api/visits/{visit.id}/verify-token/', {
         'token': 'test-token-123'
-    })
+    }, format='json')
     assert response.status_code == status.HTTP_200_OK
     assert response.data['valid'] is True
 

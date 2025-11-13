@@ -1,4 +1,4 @@
-import { getItem, setItem } from 'idb-keyval';
+import { get as getItem, set as setItem } from 'idb-keyval';
 import api from './api';
 
 const QUEUE_KEY = 'offline_queue';

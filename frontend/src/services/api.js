@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getItem, setItem } from 'idb-keyval';
+import { get as getItem, set as setItem } from 'idb-keyval';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',

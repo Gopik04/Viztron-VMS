@@ -42,3 +42,12 @@ class IsAdminOrHost(permissions.BasePermission):
         return (request.user and request.user.is_authenticated and 
                 (request.user.is_admin or request.user.is_host))
 
+
+class IsAdminOrAuditor(permissions.BasePermission):
+    """Admin or auditor."""
+    def has_permission(self, request, view):
+        return (
+            request.user
+            and request.user.is_authenticated
+            and (request.user.is_admin or getattr(request.user, 'role', '') == 'auditor')
+        )

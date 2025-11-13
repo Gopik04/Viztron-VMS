@@ -4,7 +4,7 @@ Views for visits app.
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db import models
@@ -59,14 +59,16 @@ class VisitViewSet(viewsets.ModelViewSet):
         queryset = super().get_queryset()
         user = self.request.user
         
-        # Filter by role
-        if user.is_host:
-            queryset = queryset.filter(host=user)
-        elif user.is_receptionist:
-            # Receptionists see all visits
-            pass
-        elif not user.is_admin:
-            queryset = queryset.none()
+        # Allow anonymous access for specific public actions (e.g., verify-token)
+        if hasattr(user, 'is_authenticated') and user.is_authenticated:
+            # Filter by role
+            if getattr(user, 'is_host', False):
+                queryset = queryset.filter(host=user)
+            elif getattr(user, 'is_receptionist', False):
+                # Receptionists see all visits
+                pass
+            elif not getattr(user, 'is_admin', False):
+                queryset = queryset.none()
         
         # Filter by status
         status_filter = self.request.query_params.get('status')
@@ -94,7 +96,7 @@ class VisitViewSet(viewsets.ModelViewSet):
         return Response(VisitSerializer(visit, context={'request': request}).data,
                        status=status.HTTP_201_CREATED)
     
-    @action(detail=True, methods=['post'], url_path='verify-token')
+    @action(detail=True, methods=['post'], url_path='verify-token', permission_classes=[AllowAny])
     def verify_token(self, request, pk=None):
         """Verify QR token for check-in."""
         visit = self.get_object()

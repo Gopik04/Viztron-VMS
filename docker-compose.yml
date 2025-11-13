@@ -44,8 +44,6 @@ services:
       - media_volume:/app/media
     ports:
       - "8000:8000"
-    env_file:
-      - .env
     depends_on:
       db:
         condition: service_healthy
@@ -66,8 +64,6 @@ services:
     volumes:
       - ./backend:/app
       - media_volume:/app/media
-    env_file:
-      - .env
     depends_on:
       - db
       - redis
@@ -81,8 +77,6 @@ services:
     command: celery -A config beat --loglevel=info
     volumes:
       - ./backend:/app
-    env_file:
-      - .env
     depends_on:
       - db
       - redis
@@ -96,8 +90,6 @@ services:
     command: daphne -b 0.0.0.0 -p 8001 config.asgi:application
     volumes:
       - ./backend:/app
-    env_file:
-      - .env
     ports:
       - "8001:8001"
     depends_on:
@@ -116,8 +108,6 @@ services:
       - /app/node_modules
     ports:
       - "3000:3000"
-    env_file:
-      - .env
     environment:
       - REACT_APP_API_URL=http://localhost:8000
       - CHOKIDAR_USEPOLLING=true

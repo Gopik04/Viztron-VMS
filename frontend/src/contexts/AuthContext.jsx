@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { getItem, setItem, removeItem } from 'idb-keyval';
+import { get as getItem, set as setItem, del as removeItem } from 'idb-keyval';
 import api from '../services/api';
 
 const AuthContext = createContext();

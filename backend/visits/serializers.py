@@ -105,6 +105,8 @@ class VisitCreateSerializer(serializers.ModelSerializer):
     """Simplified serializer for creating visits."""
     visitor_id = serializers.UUIDField(required=False, allow_null=True)
     visitor_data = VisitorSerializer(required=False)
+    id_number = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    vehicle_number = serializers.CharField(write_only=True, required=False, allow_blank=True)
     
     class Meta:
         model = Visit

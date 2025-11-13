@@ -35,7 +35,7 @@ def test_create_device(api_client, admin_user):
         'device_type': 'kiosk',
         'location': 'Main Entrance',
         'capabilities': {'camera': True, 'printer': False},
-    })
+    }, format='json')
     assert response.status_code == status.HTTP_201_CREATED
     assert Device.objects.filter(id='device-001').exists()
 
@@ -52,7 +52,7 @@ def test_device_heartbeat(api_client, admin_user):
     api_client.force_authenticate(user=admin_user)
     response = api_client.post(f'/api/devices/{device.id}/heartbeat/', {
         'metrics': {'cpu': 50, 'memory': 60}
-    })
+    }, format='json')
     assert response.status_code == status.HTTP_200_OK
     device.refresh_from_db()
     assert device.last_heartbeat is not None
